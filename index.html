@@ -1,0 +1,136 @@
+<script>
+let level=1, attempts=0, locked=false;
+
+const data={
+1:{
+p:`Martin Kováč<br>Email: martin.kovac1999@gmail.com<br>1999<br>Real Madrid`,
+u:"martin.kovac1999",
+pw:"Madrid1999"
+},
+2:{
+p:`Lucia Nováková<br>Email: lucia.novakova@gmail.com<br>2001<br>Taylor Swift`,
+u:"lnovakova",
+pw:"swift2001"
+},
+3:{
+p:`Admin účet firmy<br>Email: admin@company.com<br>Interný systém`,
+u:"admin",
+pw:"admin123"
+}
+};
+
+function go(p){
+document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+document.getElementById(p).classList.add('active');
+}
+
+function startLevel(l){
+level=l;
+attempts=0;
+locked=false;
+
+levelText.innerText="LEVEL "+l+" / 3";
+profile.innerHTML=data[l].p;
+bar.style.width="0%";
+
+go("game");
+}
+
+function login(){
+
+if(locked){
+feedback.innerHTML="Účet zablokovaný";
+feedback.className="error";
+return;
+}
+
+attempts++;
+bar.style.width=Math.min(attempts*15,90)+"%";
+
+let correctUser = user.value===data[level].u;
+let correctPass = pass.value===data[level].pw;
+
+if(correctUser && correctPass){
+
+setTimeout(()=>{
+
+if(level < 3){
+
+endTitle.innerText="Level dokončený";
+result.innerHTML=
+"Pokusy: "+attempts+
+"<br>"+(attempts>5?"Použil si brute force":"Použil si logiku");
+
+nextBtn.innerText="➡ Pokračovať na Level "+(level+1);
+nextBtn.onclick=()=>startLevel(level+1);
+
+} else {
+
+endTitle.innerText="🎉 Gratulujeme!";
+result.innerHTML=`
+Zvládol si všetky levely.<br><br>
+
+<b>Čo si sa naučil:</b><br>
+- využívanie osobných údajov<br>
+- slabé heslá<br>
+- brute force útoky<br>
+- ako funguje autentifikácia<br><br>
+
+<b>Realita:</b><br>
+Najlepšie útoky nie sú o hádaní,<br>
+ale o pochopení systému.<br><br>
+
+Ďakujeme za hranie 👨‍💻
+`;
+
+nextBtn.innerText="🔁 Skúsiť znova";
+nextBtn.onclick=()=>go('levels');
+
+}
+
+go("end");
+
+},500);
+
+} else {
+
+feedback.innerHTML="Zlé údaje";
+feedback.className="error";
+
+if(level===1){
+if(attempts==2) hint.innerHTML="Username: email";
+if(attempts==3) hint.innerHTML="meno.priezvisko";
+if(attempts>=4) hint.innerHTML="hobby + rok";
+}
+
+if(level===2){
+if(attempts==2) hint.innerHTML="iniciály";
+if(attempts>=3) hint.innerHTML="záujmy + rok";
+}
+
+if(level===3){
+if(attempts==2) hint.innerHTML="Admin účty bývajú jednoduché";
+if(attempts>=3) hint.innerHTML="Skús default heslá";
+}
+
+explain.innerHTML="Analyzuj správanie systému.";
+
+if(attempts>=6){
+locked=true;
+feedback.innerHTML="Účet zablokovaný!";
+}
+}
+}
+
+function reveal(){
+hint.innerHTML="Username: "+data[level].u+" | Password: "+data[level].pw;
+explain.innerHTML="Posledná pomoc.";
+}
+
+function resetAccount(){
+attempts=0;
+locked=false;
+bar.style.width="0%";
+feedback.innerHTML="Resetnuté";
+}
+</script>
